@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Intranet Rimar — Controladoria</title>
+<!--
+  PROTÓTIPO DE SITE SHAREPOINT — Controladoria Rimar
+  • Arquivo único, sem dependências externas (zero CDN)
+  • O painel é um web part: no SharePoint, subir o HTML do painel na biblioteca e usar o web part Incorporar (iframe)
+-->
+<style>
+:root{--az:#2A5E80;--pt:#186588;--ou:#F5B619;--tt:#191919;--tx:#212529;--cz:#595959;--fa:#EFF1F4;--fn:#F7F7F7;--ln:#EBEBEB}
+*{box-sizing:border-box}
+body{margin:0;font-family:Aptos,'Segoe UI',Arial,sans-serif;font-size:14px;color:var(--tx);background:var(--fn)}
+.suite{background:var(--az);color:#fff;display:flex;align-items:center;gap:14px;padding:8px 20px}
+.logo{background:#fff;padding:3px 8px;border-radius:2px;display:flex}
+.logo img{height:34px;display:block}
+.suite .nome{font-family:'Aptos Display',Aptos,'Segoe UI',sans-serif;font-weight:700;font-size:16px}
+.suite .sp{flex:1}
+.suite label{font-size:12px;opacity:.9}
+.suite select{font:inherit;font-size:13px;padding:5px 8px;border:0;border-radius:3px;background:#fff;color:var(--tx);max-width:260px}
+.av{width:30px;height:30px;border-radius:50%;background:var(--ou);color:var(--tt);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:12px}
+.line{height:3px;background:var(--ou)}
+nav{background:#fff;border-bottom:1px solid var(--ln);padding:0 20px;display:flex;gap:4px;overflow-x:auto}
+nav a{padding:12px 14px;color:var(--tx);text-decoration:none;font-weight:500;font-size:13.5px;white-space:nowrap;border-bottom:3px solid transparent;cursor:pointer}
+nav a:hover{background:var(--fn)}
+nav a.on{color:var(--az);font-weight:700;border-bottom-color:var(--ou)}
+.crumb{max-width:1400px;margin:0 auto;padding:10px 20px 0;font-size:12.5px;color:var(--cz)}
+.crumb b{color:var(--tx);font-weight:600}
+.page{max-width:1400px;margin:0 auto;padding:8px 20px 28px}
+.hero{background:var(--az);color:#fff;border-radius:4px;padding:18px 24px;display:flex;align-items:center;gap:18px;border-left:8px solid var(--ou)}
+.hero h1{margin:0;font-family:'Aptos Display',Aptos,'Segoe UI',sans-serif;font-size:26px}
+.hero p{margin:4px 0 0;font-size:13.5px;opacity:.95;max-width:760px}
+.hero .sl{margin-left:auto;font-style:italic;font-weight:700;font-size:13px;max-width:300px;text-align:right;opacity:.95}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px;margin-top:14px;align-items:start}
+.rail{display:flex;flex-direction:column;gap:14px}
+.rail .card{margin:0}
+.card{background:#fff;border:1px solid var(--ln);border-radius:4px;padding:14px 16px}
+.card h3{margin:0 0 8px;font-family:'Aptos Display',Aptos,'Segoe UI',sans-serif;font-size:15px;color:var(--tt)}
+.card h3::before{content:"";display:inline-block;width:4px;height:14px;background:var(--ou);margin-right:8px;vertical-align:-2px}
+.card p,.card li{font-size:13px;line-height:1.5;margin:0 0 6px}
+.card ul{margin:0;padding-left:18px}
+.step{display:flex;gap:10px;align-items:flex-start;margin-bottom:8px;font-size:13px;line-height:1.4}
+.step i{flex:none;width:22px;height:22px;border-radius:50%;background:var(--az);color:#fff;font-style:normal;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600}
+.p1{background:var(--fa);color:var(--az)}.p2{background:#FDEFC8;color:#6b4b00}.p3{background:#FADBD8;color:#922B21}
+.links a{display:block;padding:7px 0;border-bottom:1px solid var(--ln);color:var(--pt);text-decoration:none;font-size:13px;cursor:pointer}
+.links a:last-child{border:0}.links a:hover{text-decoration:underline}
+.wp{background:#fff;border:1px solid var(--ln);border-radius:4px}
+.wph{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--ln);background:var(--fa)}
+.wph h2{margin:0;font-family:'Aptos Display',Aptos,'Segoe UI',sans-serif;font-size:17px;color:var(--az)}
+.tag{font-size:11.5px;color:var(--cz);border:1px solid var(--ln);background:#fff;border-radius:3px;padding:1px 7px}
+.wph .sp{flex:1}
+.btn{font:inherit;font-size:12.5px;font-weight:500;background:var(--pt);color:#fff;border:0;border-radius:3px;padding:6px 12px;cursor:pointer}
+.btn.sec{background:#fff;color:var(--pt);border:1px solid var(--pt)}
+.btn:hover{filter:brightness(1.1)}
+iframe{display:block;width:100%;border:0;height:1100px;background:var(--fa)}
+.wp.full{position:fixed;inset:0;z-index:50;margin:0;border-radius:0;overflow:auto}
+.rod{background:var(--az);color:#fff;text-align:center;padding:14px;font-size:12px;margin-top:10px}
+.rod small{display:block;opacity:.85;margin-top:3px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--tt);color:#fff;padding:9px 16px;border-radius:4px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60}
+.toast.on{opacity:1}
+@media(max-width:1100px){.cols{grid-template-columns:1fr}}
+@media(max-width:900px){.hero{flex-direction:column;align-items:flex-start}.hero .sl{margin:0;text-align:left}.suite .nome{display:none}}
+</style>
+</head>
+<body>
+<div class="suite">
+  <div class="logo"><img alt="Rimar" src="data:image/jpeg;base64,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"></div>
+  <span class="nome">Intranet Rimar</span>
+  <span class="sp"></span>
+  <label for="perfil">Visualizar como</label>
+  <select id="perfil" title="Simulação de perfil de acesso">
+    <option value="ctrl">Controladoria (acesso total)</option>
+    <option value="cf">Head Contábil · Contabilidade / Fiscal</option>
+    <option value="dp">Head DP · Departamento Pessoal</option>
+    <option value="so">Head Societário · Societário</option>
+    <option value="ir">Head IRPF · Imposto de Renda PF</option>
+    <option value="co">Head Consultorias · Consultorias</option>
+  </select>
+  <div class="av" id="av">CT</div>
+</div>
+<div class="line"></div>
+<nav id="nav">
+  <a data-p="0">Início</a><a data-p="0">Pessoas</a><a data-p="0">Serviços</a><a data-p="0">Clientes por segmento</a><a class="on">Controladoria</a><a data-p="0">Aprendizado</a><a data-p="0">Notícias</a><a data-p="0">Documentos e modelos</a>
+</nav>
+<div class="crumb">Intranet Rimar › <b>Controladoria</b></div>
+<div class="page">
+  <div class="hero">
+    <div>
+      <h1>Controladoria</h1>
+      <p>Acompanhe a previsão e o realizado de cada área, justifique variações e registre aprovações em um só lugar.</p>
+    </div>
+    <div class="sl">Não há segredos para o sucesso. É o resultado da preparação!!</div>
+  </div>
+
+  <div class="cols">
+  <div class="main">
+  <div class="wp" id="wp">
+    <div class="wph">
+      <h2>Painel de Controladoria</h2>
+      <span class="tag">Web part · Incorporar</span>
+      <span class="tag" id="perfTag">Controladoria · acesso total</span>
+      <span class="sp"></span>
+      <button class="btn sec" id="btnFull">Tela cheia</button>
+    </div>
+    <iframe id="dash" title="Painel de Controladoria" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;pt-BR&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;UTF-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;title&gt;Rimar · Painel de Controladoria: previsão × realizado (protótipo)&lt;/title&gt;
+&lt;!--
+  COMPATÍVEL COM SHAREPOINT
+  • Sem dependências externas — zero CDN, zero imports
+  • Para incorporar: upload no SharePoint → copie o URL → Embed web part → &lt;iframe src=&quot;URL&quot;&gt;
+  • PROTÓTIPO: valores previstos e realizados são ILUSTRATIVOS (hipóteses KLIT), a substituir pelos dados do Omie/Domínio.
+--&gt;
+&lt;style&gt;
+:root{--primary:#2A5E80;--pet:#186588;--gold:#F5B619;--sec:#8FB0C4;--bg:#EFF1F4;--txt:#212529;--mute:#595959;--line:#E1E5EA;--neutro:#F7F7F7;--red:#E74C3C;--green:#27AE60}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Aptos,&quot;Segoe UI&quot;,Arial,sans-serif;background:var(--bg);color:var(--txt);font-size:14px}
+header{background:var(--primary);color:#fff;padding:14px 28px;display:flex;align-items:center;gap:22px;flex-wrap:wrap;border-bottom:4px solid var(--gold)}
+header h1{font-family:&quot;Aptos Display&quot;,Aptos,&quot;Segoe UI&quot;,Arial,sans-serif;font-size:1.2rem;font-weight:700}
+header .sub{font-size:.8rem;opacity:.9;margin-top:3px}
+header .gen{margin-left:auto;font-size:.76rem;opacity:.9;text-align:right}
+.tag{display:inline-block;background:var(--gold);color:#191919;font-weight:700;padding:1px 8px;margin-left:8px;font-size:.75rem;border-radius:4px}
+.main{max-width:1280px;margin:0 auto;padding:18px 22px 30px}
+.filters{display:flex;gap:10px 16px;flex-wrap:wrap;align-items:center;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 16px;margin-bottom:16px}
+.filters label{font-size:.75rem;font-weight:700;color:var(--primary);text-transform:uppercase;letter-spacing:.04em;margin-right:6px}
+.filters select{font:inherit;font-size:.85rem;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--txt)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{font:inherit;font-size:.82rem;font-weight:600;padding:6px 12px;border:0;background:#fff;color:var(--primary);cursor:pointer;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}.seg button.on{background:var(--primary);color:#fff}.seg button:hover:not(.on){background:#EAF0F4}
+.subf{display:none;align-items:center;gap:6px;flex-wrap:wrap}.subf.on{display:flex}
+.subf .gp{display:flex;align-items:center;gap:6px;padding:3px 8px;background:var(--bg);border-left:4px solid var(--primary);border-radius:4px}
+.subf .gp.b{border-left-color:var(--gold)}.subf .gp b{color:var(--primary)}
+.filters .note{margin-left:auto;font-size:.78rem;color:var(--mute);max-width:420px}
+button.btn{font:inherit;font-size:.82rem;font-weight:700;border:0;border-radius:6px;padding:7px 14px;cursor:pointer;background:var(--gold);color:#191919}
+button.btn.s{background:var(--primary);color:#fff}button.btn.o{background:#fff;color:var(--primary);border:1px solid var(--primary)}
+button.btn:disabled{opacity:.45;cursor:not-allowed}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-bottom:16px}
+@media(max-width:1180px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{background:#fff;border:1px solid var(--line);border-left:5px solid var(--primary);border-radius:10px;padding:12px 14px}
+.kpi.b{border-left-color:var(--pet)}.kpi.c{border-left-color:var(--gold)}
+.kpi-lbl{font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);font-weight:700}
+.kpi-val{font-family:&quot;Aptos Display&quot;,Aptos,&quot;Segoe UI&quot;,Arial,sans-serif;font-size:1.65rem;font-weight:700;color:var(--primary);margin:3px 0 1px}
+.kpi-sub{font-size:.78rem;color:var(--mute);margin-bottom:6px}
+.badge{display:inline-block;font-size:.75rem;font-weight:700;border-radius:20px;padding:2px 9px}
+.badge.up{background:#FCE3E0;color:#A3271B}.badge.down{background:#DDF1E5;color:#1B7A43}.badge.flat,.badge.ok{background:#E8ECEF;color:var(--mute)}.badge.warn{background:#FDEFC8;color:#6B4A00}.badge.bad{background:#FCE3E0;color:#A3271B}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin-bottom:16px;flex-wrap:wrap}
+.tab{padding:9px 18px;font-size:.85rem;font-weight:700;color:var(--mute);cursor:pointer;border-radius:8px 8px 0 0;border:none;background:none;font-family:inherit}
+.tab.on{color:#fff;background:var(--primary)}
+.pane{display:none}.pane.on{display:block}
+.grid{display:grid;gap:14px;margin-bottom:14px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr 1fr 1fr}
+@media(max-width:900px){.g2,.g3{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-width:0}
+.card h3{font-size:.9rem;color:var(--primary);margin-bottom:2px}
+.card .d{font-size:.76rem;color:var(--mute);margin-bottom:8px}
+canvas{width:100%;display:block}
+.insights{background:#EAF0F4;border:1px solid var(--line);border-left:5px solid var(--gold);border-radius:10px;padding:12px 16px;margin-bottom:14px;font-size:.85rem;line-height:1.6}
+.insights b{color:var(--primary)}
+table{width:100%;border-collapse:collapse;font-size:.82rem}
+th{background:var(--primary);color:#fff;text-align:right;padding:7px 10px;position:sticky;top:0;white-space:nowrap}
+th:first-child,td:first-child,th.l,td.l{text-align:left}
+td{padding:6px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+tbody tr:nth-child(even){background:var(--neutro)}
+tfoot td,tr.tot td{font-weight:700;background:#E4ECF1}
+.scroll{max-height:460px;overflow:auto}
+td.h{background:#FDEFC8}td.c{background:#F9D6D1}
+.up{color:#A3271B;font-weight:700}.down{color:#1B7A43;font-weight:700}
+.notes{font-size:.8rem;color:var(--mute);line-height:1.65}
+.notes li{margin-left:18px;margin-bottom:3px}
+.st{display:inline-block;padding:2px 9px;font-weight:700;color:#fff;font-size:.75rem;border-radius:20px}
+.st.ok{background:var(--green)}.st.h{background:var(--gold);color:#191919}.st.c{background:var(--red)}.st.j{background:var(--pet)}.st.a{background:var(--primary)}.st.n{background:var(--mute)}
+.item{background:#fff;border:1px solid var(--line);border-left:5px solid var(--gold);border-radius:10px;padding:10px 14px;margin-bottom:10px}
+.item.c{border-left-color:var(--red)}.item.done{border-left-color:var(--pet)}
+.item textarea{width:100%;font:inherit;margin-top:6px;padding:6px;border:1px solid var(--line);border-radius:6px;min-height:50px}
+.item .ac{display:flex;gap:8px;margin-top:6px;align-items:center;flex-wrap:wrap}
+.item .hint{font-size:.78rem;color:var(--mute)}
+input.n{font:inherit;width:100px;padding:4px 6px;text-align:right;border:1px solid var(--line);border-radius:6px}
+.regras{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px}
+@media(max-width:900px){.regras{grid-template-columns:1fr}}
+.regra{padding:10px 14px;background:var(--bg);border-top:5px solid var(--pet);border-radius:8px}.regra.h{border-top-color:var(--gold)}.regra.c{border-top-color:var(--red)}
+.regra b{display:block;color:var(--primary);margin-bottom:3px}
+footer{text-align:center;font-size:.76rem;color:var(--mute);padding:14px 20px 24px;line-height:1.6}
+#tooltip{position:fixed;background:var(--primary);color:#fff;padding:7px 12px;border-radius:7px;font-size:.78rem;pointer-events:none;display:none;box-shadow:0 3px 10px rgba(0,0,0,.3);z-index:9999;line-height:1.6;border-left:4px solid var(--gold)}
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;header&gt;
+  &lt;div&gt;&lt;h1&gt;Painel de Controladoria — previsão × realizado por área (DRE)&lt;span class=&quot;tag&quot;&gt;PROTÓTIPO&lt;/span&gt;&lt;/h1&gt;
+  &lt;div class=&quot;sub&quot;&gt;Rimar Contabilidade · Investimento previsto 2026 contra o relatório mensal da contabilidade · 5 categorias do DRE&lt;/div&gt;&lt;/div&gt;
+  &lt;div class=&quot;gen&quot;&gt;Atualizado em 09/12/2026&lt;br&gt;Elaborado por KLIT Integradora de TI&lt;/div&gt;
+&lt;/header&gt;
+&lt;div class=&quot;main&quot;&gt;
+  &lt;div class=&quot;filters&quot;&gt;
+    &lt;div style=&quot;display:flex;align-items:center&quot;&gt;&lt;label&gt;Comparar&lt;/label&gt;&lt;div class=&quot;seg&quot; id=&quot;modeBtns&quot;&gt;
+      &lt;button data-m=&quot;tudo&quot; title=&quot;2025 completo contra 2026 até novembro&quot;&gt;Todo o período&lt;/button&gt;
+      &lt;button data-m=&quot;ano&quot; title=&quot;Jan–Nov nos dois anos&quot;&gt;Ano&lt;/button&gt;
+      &lt;button data-m=&quot;mes&quot; class=&quot;on&quot;&gt;Mês&lt;/button&gt;&lt;button data-m=&quot;meses&quot;&gt;Meses&lt;/button&gt;&lt;button data-m=&quot;tri&quot;&gt;Trimestre&lt;/button&gt;&lt;button data-m=&quot;sem&quot;&gt;Semestre&lt;/button&gt;&lt;button data-m=&quot;livre&quot; title=&quot;Escolha dois períodos quaisquer&quot;&gt;Livre (A × B)&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;
+    &lt;div class=&quot;subf&quot; id=&quot;sub-mes&quot;&gt;&lt;label for=&quot;fMes&quot;&gt;Mês&lt;/label&gt;&lt;select id=&quot;fMes&quot;&gt;&lt;/select&gt;&lt;/div&gt;
+    &lt;div class=&quot;subf&quot; id=&quot;sub-meses&quot;&gt;&lt;label for=&quot;fDe&quot;&gt;De&lt;/label&gt;&lt;select id=&quot;fDe&quot;&gt;&lt;/select&gt;&lt;label for=&quot;fAte&quot;&gt;até&lt;/label&gt;&lt;select id=&quot;fAte&quot;&gt;&lt;/select&gt;&lt;/div&gt;
+    &lt;div class=&quot;subf&quot; id=&quot;sub-tri&quot;&gt;&lt;label for=&quot;fTri&quot;&gt;Trimestre&lt;/label&gt;&lt;select id=&quot;fTri&quot;&gt;&lt;option value=&quot;1&quot;&gt;1º (jan–mar)&lt;/option&gt;&lt;option value=&quot;2&quot;&gt;2º (abr–jun)&lt;/option&gt;&lt;option value=&quot;3&quot;&gt;3º (jul–set)&lt;/option&gt;&lt;option value=&quot;4&quot;&gt;4º (out–nov)&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;
+    &lt;div class=&quot;subf&quot; id=&quot;sub-sem&quot;&gt;&lt;label for=&quot;fSem&quot;&gt;Semestre&lt;/label&gt;&lt;select id=&quot;fSem&quot;&gt;&lt;option value=&quot;1&quot;&gt;1º (jan–jun)&lt;/option&gt;&lt;option value=&quot;2&quot;&gt;2º (jul–nov)&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;
+    &lt;div class=&quot;subf&quot; id=&quot;sub-livre&quot;&gt;
+      &lt;div class=&quot;gp&quot;&gt;&lt;b&gt;A&lt;/b&gt;&lt;select id=&quot;lAy&quot;&gt;&lt;/select&gt;&lt;select id=&quot;lAi&quot;&gt;&lt;/select&gt;&lt;label&gt;até&lt;/label&gt;&lt;select id=&quot;lAf&quot;&gt;&lt;/select&gt;&lt;/div&gt;
+      &lt;span style=&quot;font-weight:700;color:var(--primary)&quot;&gt;×&lt;/span&gt;
+      &lt;div class=&quot;gp b&quot;&gt;&lt;b&gt;B&lt;/b&gt;&lt;select id=&quot;lBy&quot;&gt;&lt;/select&gt;&lt;select id=&quot;lBi&quot;&gt;&lt;/select&gt;&lt;label&gt;até&lt;/label&gt;&lt;select id=&quot;lBf&quot;&gt;&lt;/select&gt;&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div&gt;&lt;label for=&quot;fCat&quot;&gt;Categoria&lt;/label&gt;&lt;select id=&quot;fCat&quot;&gt;&lt;/select&gt;&lt;/div&gt;
+    &lt;div&gt;&lt;label for=&quot;fPerfil&quot;&gt;Perfil de acesso&lt;/label&gt;&lt;select id=&quot;fPerfil&quot;&gt;&lt;/select&gt;&lt;/div&gt;
+    &lt;button class=&quot;btn s&quot; id=&quot;btnLimpar&quot; title=&quot;Volta comparação, categoria e perfil ao padrão&quot;&gt;Limpar filtros&lt;/button&gt;
+    &lt;div class=&quot;note&quot; id=&quot;fNote&quot;&gt;&lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;kpis&quot; id=&quot;kpiGrid&quot;&gt;&lt;/div&gt;
+  &lt;div class=&quot;insights&quot; id=&quot;insights&quot;&gt;&lt;/div&gt;
+  &lt;div class=&quot;tabs&quot; id=&quot;tabs&quot;&gt;
+    &lt;button class=&quot;tab on&quot; data-t=&quot;geral&quot;&gt;Visão Geral&lt;/button&gt;
+    &lt;button class=&quot;tab&quot; data-t=&quot;mes&quot;&gt;Evolução Mensal&lt;/button&gt;
+    &lt;button class=&quot;tab&quot; data-t=&quot;cat&quot;&gt;Por Categoria&lt;/button&gt;
+    &lt;button class=&quot;tab&quot; data-t=&quot;just&quot;&gt;Justificativas e Aprovações&lt;/button&gt;
+    &lt;button class=&quot;tab&quot; data-t=&quot;prem&quot;&gt;Premissas&lt;/button&gt;
+    &lt;button class=&quot;tab&quot; data-t=&quot;tabela&quot;&gt;Tabelas&lt;/button&gt;
+  &lt;/div&gt;
+
+  &lt;div class=&quot;pane on&quot; id=&quot;p-geral&quot;&gt;
+    &lt;div class=&quot;grid&quot;&gt;&lt;div class=&quot;card&quot;&gt;&lt;h3 id=&quot;tMesG&quot;&gt;Previsto × realizado por mês&lt;/h3&gt;&lt;div class=&quot;d&quot; id=&quot;dMesG&quot;&gt;&lt;/div&gt;&lt;canvas id=&quot;cMesG&quot; style=&quot;height:320px&quot;&gt;&lt;/canvas&gt;&lt;/div&gt;&lt;/div&gt;
+    &lt;div class=&quot;grid g2&quot;&gt;
+      &lt;div class=&quot;card&quot;&gt;&lt;h3&gt;Mix do realizado por categoria&lt;/h3&gt;&lt;div class=&quot;d&quot;&gt;Participação de cada categoria do DRE no realizado do período filtrado&lt;/div&gt;&lt;canvas id=&quot;cMixG&quot; style=&quot;height:300px&quot;&gt;&lt;/canvas&gt;&lt;/div&gt;
+      &lt;div class=&quot;card&quot;&gt;&lt;h3&gt;Realizado contra o previsto, por categoria&lt;/h3&gt;&lt;div class=&quot;d&quot;&gt;Variação acumulada no período. Linhas tracejadas em ±50% (head) e ±80% (head + controladoria); a regra vale por mês, ver aba Justificativas&lt;/div&gt;&lt;canvas id=&quot;cVarG&quot; style=&quot;height:300px&quot;&gt;&lt;/canvas&gt;&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;div class=&quot;pane&quot; id=&quot;p-mes&quot;&gt;
+    &lt;div class=&quot;kpis&quot; id=&quot;kpiMes&quot;&gt;&lt;/div&gt;
+    &lt;div class=&quot;grid&quot;&gt;&lt;div class=&quot;card&quot;&gt;&lt;h3&gt;Previsto × realizado por mês — 2026 e 2025&lt;/h3&gt;&lt;div class=&quot;d&quot;&gt;Histórico completo, sem o filtro de período. Dez/2026 ainda não tem relatório da contabilidade (só previsto). Respeita a categoria e o perfil.&lt;/div&gt;&lt;canvas id=&quot;cMesH&quot; style=&quot;height:320px&quot;&gt;&lt;/canvas&gt;&lt;/div&gt;&lt;/div&gt;
+    &lt;div class=&quot;grid g2&quot;&gt;
+      &lt;div class=&quot;card&quot;&gt;&lt;h3&gt;Variação mensal do realizado contra o previsto&lt;/h3&gt;&lt;div class=&quot;d&quot;&gt;Total das categorias visíveis. Cores: azul até 50%, dourado acima de 50%, vermelho acima de 80%&lt;/div&gt;&lt;canvas id=&quot;cMesVar&quot; style=&quot;height:300px&quot;&gt;&lt;/canvas&gt;&lt;/div&gt;
+      &lt;div class=&quot;card&quot;&gt;&lt;h3&gt;Mix mensal do realizado — 2026&lt;/h3&gt;&lt;div class=&quot;d&quot;&gt;% do mês por categoria do DRE&lt;/div&gt;&lt;canvas id=&quot;cMesMix&quot; style=&quot;height:300px&quot;&gt;&lt;/canvas&gt;&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;div class=&quot;pane&quot; id=&quot;p-cat&quot;&gt;
+    &lt;div class=&quot;grid&quot;&gt;&lt;div class=&quot;card&quot;&gt;&lt;h3&gt;Previsto × realizado por categoria&lt;/h3&gt;&lt;div class=&quot;d&quot; id=&quot;dCat&quot;&gt;&lt;/div&gt;&lt;canvas id=&quot;cCat&quot; style=&quot;height:360px&quot;&gt;&lt;/canvas&gt;&lt;/div&gt;&lt;/div&gt;
+    &lt;div class=&quot;grid g2&quot;&gt;
+      &lt;div class=&quot;card&quot;&gt;&lt;h3&gt;Mix do previsto&lt;/h3&gt;&lt;div class=&quot;d&quot;&gt;Como o investimento previsto se distribui entre as categorias no período&lt;/div&gt;&lt;canvas id=&quot;cMixP&quot; style=&quot;height:300px&quot;&gt;&lt;/canvas&gt;&lt;/div&gt;
+      &lt;div class=&quot;card&quot;&gt;&lt;h3&gt;Mix do realizado&lt;/h3&gt;&lt;div class=&quot;d&quot;&gt;Como o realizado se distribui no mesmo período&lt;/div&gt;&lt;canvas id=&quot;cMixR&quot; style=&quot;height:300px&quot;&gt;&lt;/canvas&gt;&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;div class=&quot;pane&quot; id=&quot;p-just&quot;&gt;
+    &lt;div class=&quot;regras&quot;&gt;
+      &lt;div class=&quot;regra&quot;&gt;&lt;b&gt;Até 50%&lt;/b&gt;Dentro da faixa. Sem justificativa.&lt;/div&gt;
+      &lt;div class=&quot;regra h&quot;&gt;&lt;b&gt;Acima de 50% até 80%&lt;/b&gt;Justificativa do head da área.&lt;/div&gt;
+      &lt;div class=&quot;regra c&quot;&gt;&lt;b&gt;Acima de 80%&lt;/b&gt;Justificativa do head e aprovação da controladoria.&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;insights&quot; id=&quot;justNote&quot;&gt;&lt;/div&gt;
+    &lt;div class=&quot;filters&quot; style=&quot;margin-bottom:12px&quot;&gt;&lt;label&gt;Mostrar&lt;/label&gt;&lt;div class=&quot;seg&quot; id=&quot;segJ&quot;&gt;&lt;button data-j=&quot;pend&quot; class=&quot;on&quot;&gt;Pendentes&lt;/button&gt;&lt;button data-j=&quot;done&quot;&gt;Concluídas&lt;/button&gt;&lt;button data-j=&quot;all&quot;&gt;Todas&lt;/button&gt;&lt;/div&gt;&lt;div class=&quot;note&quot; id=&quot;justCount&quot;&gt;&lt;/div&gt;&lt;/div&gt;
+    &lt;div id=&quot;alertas&quot;&gt;&lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;div class=&quot;pane&quot; id=&quot;p-prem&quot;&gt;
+    &lt;div class=&quot;grid&quot;&gt;&lt;div class=&quot;card&quot;&gt;&lt;h3&gt;Investimento anual previsto e sazonalidade&lt;/h3&gt;&lt;div class=&quot;d&quot;&gt;Hipóteses KLIT a validar com a diretoria. Fração mensal = investimento anual × peso do mês. Só a controladoria edita.&lt;/div&gt;&lt;div class=&quot;scroll&quot;&gt;&lt;table id=&quot;tPrem&quot;&gt;&lt;/table&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
+    &lt;div class=&quot;grid&quot;&gt;&lt;div class=&quot;card&quot;&gt;&lt;h3&gt;Simular relatório mensal da contabilidade&lt;/h3&gt;&lt;div class=&quot;d&quot;&gt;No protótipo, o realizado do mês é digitado aqui. Na versão final ele chega do Omie/Domínio por importação automática.&lt;/div&gt;
+      &lt;div style=&quot;display:flex;gap:8px;align-items:center;margin-bottom:8px&quot;&gt;&lt;label style=&quot;font-size:.75rem;font-weight:700;color:var(--primary);text-transform:uppercase&quot;&gt;Mês do relatório&lt;/label&gt;&lt;select id=&quot;sMes&quot; style=&quot;font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:6px&quot;&gt;&lt;/select&gt;&lt;/div&gt;
+      &lt;div class=&quot;scroll&quot;&gt;&lt;table id=&quot;tSim&quot;&gt;&lt;/table&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;div class=&quot;pane&quot; id=&quot;p-tabela&quot;&gt;
+    &lt;div class=&quot;grid&quot;&gt;&lt;div class=&quot;card&quot;&gt;&lt;h3&gt;Categorias no período&lt;/h3&gt;&lt;div class=&quot;scroll&quot;&gt;&lt;table id=&quot;tCat&quot;&gt;&lt;/table&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
+    &lt;div class=&quot;grid&quot;&gt;&lt;div class=&quot;card&quot;&gt;&lt;h3&gt;Evolução mensal&lt;/h3&gt;&lt;div class=&quot;scroll&quot;&gt;&lt;table id=&quot;tMes&quot;&gt;&lt;/table&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
+    &lt;div class=&quot;grid&quot;&gt;&lt;div class=&quot;card&quot;&gt;&lt;h3&gt;Variação do realizado contra o previsto, por categoria e mês (2026)&lt;/h3&gt;&lt;div class=&quot;d&quot;&gt;Amarelo: acima de 50% (head). Vermelho: acima de 80% (head + controladoria).&lt;/div&gt;&lt;div class=&quot;scroll&quot;&gt;&lt;table id=&quot;tMat&quot;&gt;&lt;/table&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
+    &lt;div class=&quot;grid&quot;&gt;&lt;div class=&quot;card&quot;&gt;&lt;h3&gt;Metodologia e ressalvas&lt;/h3&gt;&lt;ul class=&quot;notes&quot;&gt;
+      &lt;li&gt;&lt;b&gt;Protótipo:&lt;/b&gt; todos os valores (previsto, realizado 2026 e realizado 2025) são ilustrativos, criados pela KLIT a partir da reunião de 07/12/2026 (controle orçamentário por área, previsto × realizado, acompanhamento mensal). Não são dados da Rimar.&lt;/li&gt;
+      &lt;li&gt;&lt;b&gt;Previsto:&lt;/b&gt; investimento anual por categoria × peso mensal (sazonalidade). O previsto de 2025, usado só como base de comparação, é o anual de 2026 ÷ 1,10 com os mesmos pesos.&lt;/li&gt;
+      &lt;li&gt;&lt;b&gt;Regra de alçada:&lt;/b&gt; variação do realizado contra a fração mensal prevista, medida em módulo. Acima de 50%: justificativa do head da área. Acima de 80%: justificativa do head e aprovação da controladoria. A regra vale por categoria e por mês.&lt;/li&gt;
+      &lt;li&gt;&lt;b&gt;Comparar:&lt;/b&gt; nos modos Ano, Mês, Meses, Trimestre e Semestre, 2026 e 2025 usam a mesma janela de meses, até novembro (Dez/2026 ainda não tem relatório). &quot;Todo o período&quot; mostra 2025 completo contra 2026 até novembro, e por isso não é comparável. &quot;Livre (A × B)&quot; compara dois períodos quaisquer; com tamanhos diferentes, use a média mensal.&lt;/li&gt;
+      &lt;li&gt;&lt;b&gt;Perfis:&lt;/b&gt; a controladoria vê todas as áreas, edita premissas e realizado e aprova. Cada head vê só a própria categoria e escreve a justificativa. No protótipo isso é simulado; na versão em Microsoft Lists vira permissão do SharePoint por grupo.&lt;/li&gt;
+      &lt;li&gt;&lt;b&gt;Dados e integração:&lt;/b&gt; fontes previstas são o Omie (financeiro) e o Domínio (contábil, por competência); integração direta ou importação automatizada de relatórios a definir com a Rimar, junto com os critérios de rateio.&lt;/li&gt;
+      &lt;li&gt;&lt;b&gt;Persistência:&lt;/b&gt; justificativas, aprovações e valores digitados ficam salvos só neste navegador. Na versão final viram campos da lista, com fluxo de aprovação no Power Automate.&lt;/li&gt;
+    &lt;/ul&gt;&lt;/div&gt;&lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+&lt;footer&gt;Fonte: dados ilustrativos KLIT, a substituir por Omie e Domínio — Rimar Contabilidade · CRC/RS 3431/O-9 · rimarcontabilidade.com.br&lt;br&gt;Painel 100% autocontido (Canvas HTML5, sem CDN) — compatível com SharePoint Online&lt;/footer&gt;
+&lt;div id=&quot;tooltip&quot;&gt;&lt;/div&gt;
+
+&lt;script&gt;
+const MES=[&#x27;Jan&#x27;,&#x27;Fev&#x27;,&#x27;Mar&#x27;,&#x27;Abr&#x27;,&#x27;Mai&#x27;,&#x27;Jun&#x27;,&#x27;Jul&#x27;,&#x27;Ago&#x27;,&#x27;Set&#x27;,&#x27;Out&#x27;,&#x27;Nov&#x27;,&#x27;Dez&#x27;];
+const MESL=[&#x27;Janeiro&#x27;,&#x27;Fevereiro&#x27;,&#x27;Março&#x27;,&#x27;Abril&#x27;,&#x27;Maio&#x27;,&#x27;Junho&#x27;,&#x27;Julho&#x27;,&#x27;Agosto&#x27;,&#x27;Setembro&#x27;,&#x27;Outubro&#x27;,&#x27;Novembro&#x27;,&#x27;Dezembro&#x27;];
+const L1=0.5,L2=0.8;
+const C={p:&#x27;#2A5E80&#x27;,g:&#x27;#F5B619&#x27;,t:&#x27;#186588&#x27;,k:&#x27;#595959&#x27;,s:&#x27;#8FB0C4&#x27;,l:&#x27;#C9CED3&#x27;,r:&#x27;#E74C3C&#x27;};
+const PAL=[C.p,C.g,C.t,C.k,C.s];
+const CATS=[
+ {id:&#x27;cf&#x27;,nome:&#x27;Contabilidade / Fiscal&#x27;,curto:&#x27;Contab. / Fiscal&#x27;,head:&#x27;Head Contábil&#x27;,anual:480000,peso:[8,8,9.5,8.5,8,8,8,8,8,8,8.5,9.5],fat:[1.04,.97,1.12,1.06,.95,1.10,1.03,.98,1.15,1.07,1.12]},
+ {id:&#x27;dp&#x27;,nome:&#x27;Departamento Pessoal&#x27;,curto:&#x27;Depto. Pessoal&#x27;,head:&#x27;Head de DP&#x27;,anual:240000,peso:[7.5,7.5,7.5,8,8,8,8,8,8,8,10.5,11],fat:[.96,1.02,1.08,1.00,1.21,.93,1.05,1.12,.99,1.30,1.62]},
+ {id:&#x27;so&#x27;,nome:&#x27;Societário&#x27;,curto:&#x27;Societário&#x27;,head:&#x27;Head Societário&#x27;,anual:96000,peso:[10,8,8,8,8,8,8,8,8,8,8,10],fat:[1.10,.88,1.35,.76,1.18,1.62,.92,1.05,.70,1.25,1.95]},
+ {id:&#x27;ir&#x27;,nome:&#x27;Imposto de Renda Pessoas Físicas&#x27;,curto:&#x27;IR Pessoa Física&#x27;,head:&#x27;Head IRPF&#x27;,anual:72000,peso:[2,3,18,32,28,6,2,2,2,2,2,1],fat:[.80,1.25,1.07,1.12,.94,1.40,.65,1.10,.90,1.55,.35]},
+ {id:&#x27;co&#x27;,nome:&#x27;Consultorias&#x27;,curto:&#x27;Consultorias&#x27;,head:&#x27;Head Consultoria&#x27;,anual:168000,peso:[6,7,8,9,9,9,9,9,9,9,8,8],fat:[.90,1.10,1.00,1.45,.85,1.20,1.08,.95,1.52,.98,1.08]}
+];
+const $=id=&gt;document.getElementById(id);
+const EMB=(function(){try{return window.parent!==window;}catch(e){return true;}})();
+const fN=v=&gt;(+v).toLocaleString(&#x27;pt-BR&#x27;);
+const fBRL=v=&gt;v.toLocaleString(&#x27;pt-BR&#x27;,{style:&#x27;currency&#x27;,currency:&#x27;BRL&#x27;,maximumFractionDigits:0});
+const fK=v=&gt;v&gt;=1e6?(v/1e6).toFixed(1).replace(&#x27;.&#x27;,&#x27;,&#x27;)+&#x27;M&#x27;:v&gt;=1e3?Math.round(v/1e3)+&#x27;k&#x27;:String(Math.round(v));
+const fPct=v=&gt;(v&gt;=0?&#x27;+&#x27;:&#x27;&#x27;)+(v*100).toFixed(1).replace(&#x27;.&#x27;,&#x27;,&#x27;)+&#x27;%&#x27;;
+const fP1=v=&gt;v.toFixed(1).replace(&#x27;.&#x27;,&#x27;,&#x27;)+&#x27;%&#x27;;
+const vr=(a,b)=&gt;a?((b-a)/a):null;
+const bCls=v=&gt;v&gt;0.005?&#x27;up&#x27;:v&lt;-0.005?&#x27;down&#x27;:&#x27;flat&#x27;;
+const rg=(a,b)=&gt;{const r=[];for(let i=a;i&lt;=b;i++)r.push(i);return r;};
+const CAP=rg(0,10);
+
+/* ===== estado ===== */
+let MODE=&#x27;mes&#x27;,tab=&#x27;geral&#x27;,JF=&#x27;pend&#x27;,perfil=&#x27;ctrl&#x27;,rsT;
+let REAL={},ANUAL={},JUST={};
+const KEY=&#x27;rimar-controladoria-proto-v2&#x27;;
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||&#x27;{}&#x27;);REAL=s.real||{};ANUAL=s.anual||{};JUST=s.just||{};}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({real:REAL,anual:ANUAL,just:JUST}));}catch(e){}}
+const ctrl=()=&gt;perfil===&#x27;ctrl&#x27;;
+const VC=()=&gt;ctrl()?CATS:CATS.filter(c=&gt;c.id===perfil);
+const CS=()=&gt;{const k=$(&#x27;fCat&#x27;).value;const v=VC();return k===&#x27;all&#x27;?v:v.filter(c=&gt;c.id===k);};
+
+/* ===== dados ===== */
+const anualDe=c=&gt;ANUAL[c.id]!=null?ANUAL[c.id]:c.anual;
+const prev26=(c,m)=&gt;anualDe(c)*c.peso[m]/100;
+function realDe(c,m){const k=c.id+&#x27;-&#x27;+m;if(REAL[k]!=null)return REAL[k];if(m&lt;=10)return Math.round(c.anual*c.peso[m]/100*c.fat[m]);return null;}
+function pv(c,y,m){return y===2026?prev26(c,m):anualDe(c)/1.10*c.peso[m]/100;}
+function rv(c,y,m){return y===2026?realDe(c,m):Math.round(pv(c,2025,m)*(0.90+((m*7+c.nome.length)%9)*0.03));}
+function varDe(c,m){const r=realDe(c,m);return r==null?null:(r-prev26(c,m))/prev26(c,m);}
+function nivel(v){if(v==null)return &#x27;n&#x27;;const a=Math.abs(v);return a&gt;L2?&#x27;c&#x27;:a&gt;L1?&#x27;h&#x27;:&#x27;ok&#x27;;}
+function statusDe(c,m){
+  const v=varDe(c,m);if(v==null)return {t:&#x27;Aguardando relatório&#x27;,c:&#x27;n&#x27;};
+  const n=nivel(v),j=JUST[c.id+&#x27;-&#x27;+m]||{};
+  if(n===&#x27;ok&#x27;)return {t:&#x27;Dentro da faixa&#x27;,c:&#x27;ok&#x27;};
+  if(n===&#x27;h&#x27;)return j.enviada?{t:&#x27;Justificado pelo head&#x27;,c:&#x27;j&#x27;}:{t:&#x27;Justificativa do head&#x27;,c:&#x27;h&#x27;};
+  if(j.aprovada)return {t:&#x27;Aprovado pela controladoria&#x27;,c:&#x27;j&#x27;};
+  if(j.enviada)return {t:&#x27;Aguardando controladoria&#x27;,c:&#x27;a&#x27;};
+  return {t:&#x27;Head + controladoria&#x27;,c:&#x27;c&#x27;};
+}
+const pendente=s=&gt;s.c===&#x27;h&#x27;||s.c===&#x27;c&#x27;||s.c===&#x27;a&#x27;;
+function agg(cs,S){let r=0,p=0,n=0;S.ms.forEach(m=&gt;{let has=false;cs.forEach(c=&gt;{const v=rv(c,S.y,m);if(v!=null){r+=v;p+=pv(c,S.y,m);has=true;}});if(has)n++;});return {r:n?r:null,p:n?p:null,n};}
+
+/* ===== janelas de comparação ===== */
+const lab=(y,ms)=&gt;ms.length===1?MES[ms[0]]+&#x27;/&#x27;+String(y).slice(2):MES[ms[0]]+&#x27; a &#x27;+MES[ms[ms.length-1]]+&#x27;/&#x27;+String(y).slice(2);
+function ser(){
+  let S1,S0,desc;
+  if(MODE===&#x27;tudo&#x27;){S1={y:2026,ms:CAP,lab:&#x27;2026&#x27;};S0={y:2025,ms:rg(0,11),lab:&#x27;2025&#x27;};desc=&#x27;Todo o período: 2025 completo (jan–dez) contra 2026 até novembro. Não comparável: use &quot;Ano&quot; para comparar a mesma janela.&#x27;;}
+  else if(MODE===&#x27;livre&#x27;){
+    const f=(x)=&gt;{let i=+$(&#x27;l&#x27;+x+&#x27;i&#x27;).value,e=+$(&#x27;l&#x27;+x+&#x27;f&#x27;).value;if(i&gt;e){const t=i;i=e;e=t;}const y=+$(&#x27;l&#x27;+x+&#x27;y&#x27;).value;return {y,ms:rg(i,e)};};
+    const A=f(&#x27;A&#x27;),B=f(&#x27;B&#x27;);S1={y:A.y,ms:A.ms,lab:&#x27;A&#x27;};S0={y:B.y,ms:B.ms,lab:&#x27;B&#x27;};
+    desc=&#x27;Comparação livre: A = &#x27;+lab(A.y,A.ms)+&#x27; contra B = &#x27;+lab(B.y,B.ms)+&#x27;. &#x27;+(A.ms.length!==B.ms.length?&#x27;Tamanhos diferentes (&#x27;+A.ms.length+&#x27; × &#x27;+B.ms.length+&#x27; meses): compare também a média mensal.&#x27;:&#x27;&#x27;);
+  }else{
+    let ms,t;
+    if(MODE===&#x27;ano&#x27;){ms=CAP;t=&#x27;Ano: janeiro a novembro&#x27;;}
+    else if(MODE===&#x27;mes&#x27;){ms=[+$(&#x27;fMes&#x27;).value];t=MESL[ms[0]];}
+    else if(MODE===&#x27;meses&#x27;){let a=+$(&#x27;fDe&#x27;).value,b=+$(&#x27;fAte&#x27;).value;if(a&gt;b){const x=a;a=b;b=x;}ms=rg(a,b);t=MES[a]+&#x27;–&#x27;+MES[b];}
+    else if(MODE===&#x27;tri&#x27;){const q=+$(&#x27;fTri&#x27;).value;ms=rg(3*q-3,3*q-1).filter(m=&gt;m&lt;=10);t=q+&#x27;º trimestre&#x27;;}
+    else{const s=+$(&#x27;fSem&#x27;).value;ms=s===1?rg(0,5):rg(6,10);t=s+&#x27;º semestre&#x27;;}
+    S1={y:2026,ms,lab:&#x27;2026&#x27;};S0={y:2025,ms,lab:&#x27;2025&#x27;};desc=t+&#x27; em 2025 e 2026 · mesma janela nos dois anos (até novembro)&#x27;;
+  }
+  return {S1,S0,desc};
+}
+function flt(){const s=ser(),cs=CS();return {...s,cs,a1:agg(cs,s.S1),a0:agg(cs,s.S0)};}
+function itens(F){
+  const ms=F.S1.y===2026?F.S1.ms:CAP,out=[];
+  F.cs.forEach(c=&gt;ms.forEach(m=&gt;{const v=varDe(c,m);if(v!=null&amp;&amp;nivel(v)!==&#x27;ok&#x27;)out.push({c,m,v,n:nivel(v),s:statusDe(c,m)});}));
+  return out.sort((a,b)=&gt;b.m-a.m||Math.abs(b.v)-Math.abs(a.v));
+}
+
+/* ===== tooltip e canvas ===== */
+const TIP=$(&#x27;tooltip&#x27;);
+function showTip(ev,l){TIP.innerHTML=l.join(&#x27;&lt;br&gt;&#x27;);TIP.style.display=&#x27;block&#x27;;TIP.style.left=(ev.clientX+14)+&#x27;px&#x27;;TIP.style.top=(ev.clientY-10)+&#x27;px&#x27;;}
+function hideTip(){TIP.style.display=&#x27;none&#x27;;}
+function setup(cv,h){const dpr=window.devicePixelRatio||1,W=cv.offsetWidth,H=cv.offsetHeight||h;cv.width=W*dpr;cv.height=H*dpr;const ctx=cv.getContext(&#x27;2d&#x27;);ctx.scale(dpr,dpr);ctx.clearRect(0,0,W,H);return {ctx,W,H};}
+function rr(ctx,x,y,w,h,r){ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,w,h,r);else ctx.rect(x,y,w,h);}
+function niceMax(v){if(v&lt;=0)return 1;const e=Math.pow(10,Math.floor(Math.log10(v)));for(const m of [1,1.2,1.5,2,2.5,3,4,5,6,8,10]){if(v&lt;=m*e)return m*e;}return 10*e;}
+function grid(ctx,PAD,cW,cH,maxV){ctx.strokeStyle=&#x27;#E1E5EA&#x27;;ctx.lineWidth=1;ctx.fillStyle=&#x27;#595959&#x27;;ctx.font=&#x27;11px Segoe UI,Arial&#x27;;ctx.textAlign=&#x27;right&#x27;;for(let i=0;i&lt;=5;i++){const v=maxV*i/5,y=PAD.top+cH-v/maxV*cH;ctx.beginPath();ctx.moveTo(PAD.left,y);ctx.lineTo(PAD.left+cW,y);ctx.stroke();ctx.fillText(fK(v),PAD.left-6,y+4);}}
+function legend(ctx,ds,x0,y,W){ctx.font=&#x27;11px Segoe UI,Arial&#x27;;ctx.textAlign=&#x27;left&#x27;;let x=x0;ds.forEach(d=&gt;{ctx.fillStyle=d.color;ctx.fillRect(x,y,12,10);ctx.fillStyle=&#x27;#212529&#x27;;ctx.fillText(d.label,x+15,y+9);x+=ctx.measureText(d.label).width+36;});}
+function empty(cv,msg){const {ctx,W,H}=setup(cv,240);ctx.fillStyle=&#x27;#595959&#x27;;ctx.font=&#x27;13px Segoe UI,Arial&#x27;;ctx.textAlign=&#x27;center&#x27;;ctx.fillText(msg||&#x27;Sem dados para o filtro selecionado&#x27;,W/2,H/2);cv.onmousemove=null;}
+function hit(cv,tips,fn){cv.onmousemove=ev=&gt;{const r=cv.getBoundingClientRect(),mx=ev.clientX-r.left,my=ev.clientY-r.top;const h=tips.find(t=&gt;mx&gt;=t.x&amp;&amp;mx&lt;=t.x+t.w&amp;&amp;my&gt;=t.y&amp;&amp;my&lt;=t.y+t.h);if(h)showTip(ev,fn(h));else hideTip();};cv.onmouseleave=hideTip;}
+function drawGrouped(cv,labels,ds,opts={}){
+  if(!labels.length)return empty(cv);
+  const {ctx,W,H}=setup(cv,240);const PAD={top:26,right:16,bottom:56,left:56};
+  const cW=W-PAD.left-PAD.right,cH=H-PAD.top-PAD.bottom,maxV=niceMax(Math.max(1,...ds.flatMap(d=&gt;d.data)));grid(ctx,PAD,cW,cH,maxV);
+  const n=labels.length,g=cW/n,bw=Math.min(g/(ds.length+1),30),tips=[];
+  ds.forEach((d,di)=&gt;d.data.forEach((v,i)=&gt;{const x=PAD.left+i*g+g/2-ds.length*bw/2+di*bw,h=v/maxV*cH,y=PAD.top+cH-h;ctx.fillStyle=d.color;rr(ctx,x,y,bw-2,h,[3,3,0,0]);ctx.fill();tips.push({x,y,w:bw-2,h:Math.max(h,3),label:d.label,val:v,cat:labels[i],i});}));
+  ctx.fillStyle=&#x27;#2A5E80&#x27;;ctx.font=&#x27;bold 11px Segoe UI,Arial&#x27;;ctx.textAlign=&#x27;center&#x27;;
+  labels.forEach((lb,i)=&gt;String(lb).split(&#x27;|&#x27;).forEach((t,k)=&gt;ctx.fillText(t,PAD.left+i*g+g/2,H-PAD.bottom+15+k*12)));
+  legend(ctx,ds,PAD.left,H-14,W);
+  hit(cv,tips,t=&gt;{const l=[`&lt;b&gt;${String(t.cat).replace(&#x27;|&#x27;,&#x27; / &#x27;)}&lt;/b&gt;`,`${t.label}: &lt;b&gt;${fBRL(t.val)}&lt;/b&gt;`];if(opts.extra){const e=opts.extra(t.i,t);if(e)l.push(e);}return l;});
+}
+function drawH(cv,labels,ds){
+  if(!labels.length)return empty(cv);
+  const {ctx,W,H}=setup(cv,360);const PAD={top:10,right:80,bottom:40,left:130};
+  const cW=W-PAD.left-PAD.right,cH=H-PAD.top-PAD.bottom,maxV=niceMax(Math.max(1,...ds.flatMap(d=&gt;d.data))),n=labels.length,g=cH/n,bh=Math.min(g/(ds.length+0.6),22),tips=[];
+  ctx.strokeStyle=&#x27;#E1E5EA&#x27;;ctx.fillStyle=&#x27;#595959&#x27;;ctx.font=&#x27;11px Segoe UI,Arial&#x27;;ctx.textAlign=&#x27;center&#x27;;
+  for(let i=0;i&lt;=5;i++){const v=maxV*i/5,x=PAD.left+v/maxV*cW;ctx.beginPath();ctx.moveTo(x,PAD.top);ctx.lineTo(x,PAD.top+cH);ctx.stroke();ctx.fillText(fK(v),x,PAD.top+cH+14);}
+  labels.forEach((lb,i)=&gt;{const yc=PAD.top+i*g+g/2;ctx.fillStyle=&#x27;#2A5E80&#x27;;ctx.font=&#x27;bold 11px Segoe UI,Arial&#x27;;ctx.textAlign=&#x27;right&#x27;;ctx.fillText(lb,PAD.left-8,yc+4);
+    ds.forEach((d,di)=&gt;{const y=yc-ds.length*bh/2+di*bh,w=d.data[i]/maxV*cW;ctx.fillStyle=d.color;rr(ctx,PAD.left,y,w,bh-2,[0,3,3,0]);ctx.fill();ctx.fillStyle=&#x27;#212529&#x27;;ctx.font=&#x27;11px Segoe UI,Arial&#x27;;ctx.textAlign=&#x27;left&#x27;;ctx.fillText(fK(d.data[i]),PAD.left+w+4,y+bh-5);tips.push({x:PAD.left,y,w:Math.max(w,4),h:bh-2,label:d.label,val:d.data[i],cat:lb});});});
+  legend(ctx,ds,PAD.left,H-12,W);hit(cv,tips,t=&gt;[`&lt;b&gt;${t.cat}&lt;/b&gt;`,`${t.label}: &lt;b&gt;${fBRL(t.val)}&lt;/b&gt;`]);
+}
+function drawDonut(cv,labels,values,colors,sub){
+  const tot=values.reduce((a,b)=&gt;a+b,0);if(!tot)return empty(cv);
+  const {ctx,W,H}=setup(cv,300);const rows=Math.ceil(labels.length/2),legH=rows*17+8;
+  const cx=W/2,cy=(H-legH)/2+6,r=Math.min(cx,cy)-12,ri=r*0.58;let a=-Math.PI/2;const arcs=[];
+  values.forEach((v,i)=&gt;{if(!v)return;const sw=v/tot*Math.PI*2;ctx.beginPath();ctx.arc(cx,cy,r,a,a+sw);ctx.arc(cx,cy,ri,a+sw,a,true);ctx.closePath();ctx.fillStyle=colors[i%colors.length];ctx.fill();ctx.strokeStyle=&#x27;#fff&#x27;;ctx.lineWidth=2;ctx.stroke();arcs.push({s:a,e:a+sw,v,l:labels[i]});a+=sw;});
+  ctx.textAlign=&#x27;center&#x27;;ctx.fillStyle=&#x27;#2A5E80&#x27;;ctx.font=&#x27;bold 18px Segoe UI,Arial&#x27;;ctx.fillText(fBRL(tot),cx,cy+3);ctx.font=&#x27;11px Segoe UI,Arial&#x27;;ctx.fillStyle=&#x27;#595959&#x27;;ctx.fillText(sub||&#x27;total&#x27;,cx,cy+19);
+  ctx.font=&#x27;11px Segoe UI,Arial&#x27;;ctx.textAlign=&#x27;left&#x27;;const colW=W/2;
+  labels.forEach((lb,i)=&gt;{const lx=(i%2)*colW+8,ly=H-legH+Math.floor(i/2)*17+4;ctx.fillStyle=colors[i%colors.length];ctx.fillRect(lx,ly,10,10);ctx.fillStyle=&#x27;#212529&#x27;;const t=`${lb} (${fP1(values[i]/tot*100)})`;ctx.fillText(t.length&gt;34?t.slice(0,33)+&#x27;…&#x27;:t,lx+14,ly+9);});
+  cv.onmousemove=ev=&gt;{const rc=cv.getBoundingClientRect(),mx=ev.clientX-rc.left-cx,my=ev.clientY-rc.top-cy,d=Math.hypot(mx,my);if(d&lt;r&amp;&amp;d&gt;ri){let g=Math.atan2(my,mx);if(g&lt;-Math.PI/2)g+=Math.PI*2;const h=arcs.find(x=&gt;g&gt;=x.s&amp;&amp;g&lt;=x.e);if(h)return showTip(ev,[`&lt;b&gt;${h.l}&lt;/b&gt;`,fBRL(h.v),fP1(h.v/tot*100)+&#x27; do total&#x27;]);}hideTip();};cv.onmouseleave=hideTip;
+}
+function drawVar(cv,labels,values,extra){
+  if(!labels.length)return empty(cv);
+  const {ctx,W,H}=setup(cv,240);const PAD={top:26,right:16,bottom:50,left:56};
+  const cW=W-PAD.left-PAD.right,cH=H-PAD.top-PAD.bottom,maxAbs=niceMax(Math.max(1,...values.map(v=&gt;Math.abs(v||0)))),y0=PAD.top+cH/2;
+  const Y=v=&gt;y0-v/maxAbs*cH/2;
+  ctx.strokeStyle=&#x27;#E1E5EA&#x27;;ctx.fillStyle=&#x27;#595959&#x27;;ctx.font=&#x27;11px Segoe UI,Arial&#x27;;ctx.textAlign=&#x27;right&#x27;;
+  [-1,-.5,0,.5,1].forEach(i=&gt;{const v=i*maxAbs,y=Y(v);ctx.beginPath();ctx.moveTo(PAD.left,y);ctx.lineTo(PAD.left+cW,y);ctx.stroke();ctx.fillText(Math.round(v*100)+&#x27;%&#x27;,PAD.left-4,y+4);});
+  [[L1,&#x27;#F5B619&#x27;],[L2,&#x27;#E74C3C&#x27;]].forEach(([l,col])=&gt;[1,-1].forEach(sg=&gt;{if(l&lt;=maxAbs){ctx.strokeStyle=col;ctx.setLineDash([5,4]);ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(PAD.left,Y(sg*l));ctx.lineTo(PAD.left+cW,Y(sg*l));ctx.stroke();}}));
+  ctx.setLineDash([]);
+  const n=labels.length,g=cW/n,bw=Math.min(g*0.55,30),tips=[];
+  labels.forEach((lb,i)=&gt;{const v=values[i],x=PAD.left+i*g+(g-bw)/2;
+    if(v!=null){const bh=Math.abs(v)/maxAbs*cH/2,y=v&gt;=0?y0-bh:y0,nv=nivel(v);ctx.fillStyle=nv===&#x27;c&#x27;?C.r:nv===&#x27;h&#x27;?C.g:C.t;rr(ctx,x,y,bw,bh,[3,3,3,3]);ctx.fill();tips.push({x,y:Math.min(y,y0-2),w:bw,h:Math.max(bh,4),v,i,cat:lb});}
+    ctx.fillStyle=&#x27;#2A5E80&#x27;;ctx.font=&#x27;bold 11px Segoe UI,Arial&#x27;;ctx.textAlign=&#x27;center&#x27;;String(lb).split(&#x27;|&#x27;).forEach((t,k)=&gt;ctx.fillText(t,x+bw/2,H-PAD.bottom+22+k*12));});
+  ctx.strokeStyle=&#x27;#2A5E80&#x27;;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(PAD.left,y0);ctx.lineTo(PAD.left+cW,y0);ctx.stroke();
+  hit(cv,tips,t=&gt;{const l=[`&lt;b&gt;${String(t.cat).replace(&#x27;|&#x27;,&#x27; &#x27;)}&lt;/b&gt;`,`Variação: &lt;b&gt;${fPct(t.v)}&lt;/b&gt;`];const nv=nivel(t.v);if(nv===&#x27;c&#x27;)l.push(&#x27;Acima de 80%: head + controladoria&#x27;);else if(nv===&#x27;h&#x27;)l.push(&#x27;Acima de 50%: justificativa do head&#x27;);if(extra){const e=extra(t.i);if(e)l.push(e);}return l;});
+}
+function drawStacked(cv,labels,ds){
+  if(!labels.length)return empty(cv);
+  const {ctx,W,H}=setup(cv,300);const PAD={top:16,right:12,bottom:84,left:46};
+  const cW=W-PAD.left-PAD.right,cH=H-PAD.top-PAD.bottom;
+  ctx.strokeStyle=&#x27;#E1E5EA&#x27;;ctx.fillStyle=&#x27;#595959&#x27;;ctx.font=&#x27;11px Segoe UI,Arial&#x27;;ctx.textAlign=&#x27;right&#x27;;
+  for(let i=0;i&lt;=5;i++){const y=PAD.top+cH-i/5*cH;ctx.beginPath();ctx.moveTo(PAD.left,y);ctx.lineTo(PAD.left+cW,y);ctx.stroke();ctx.fillText(i*20+&#x27;%&#x27;,PAD.left-5,y+4);}
+  const n=labels.length,g=cW/n,bw=Math.min(g*0.7,34),tips=[];
+  labels.forEach((lb,i)=&gt;{const tot=ds.reduce((s,d)=&gt;s+d.data[i],0),x=PAD.left+i*g+(g-bw)/2;let yy=PAD.top+cH;
+    if(tot)ds.forEach(d=&gt;{const v=d.data[i],h=v/tot*cH;if(!h)return;yy-=h;ctx.fillStyle=d.color;ctx.fillRect(x,yy,bw,h);tips.push({x,y:yy,w:bw,h:Math.max(h,2),label:d.label,val:v,pct:v/tot,cat:lb,tot});});
+    ctx.fillStyle=&#x27;#2A5E80&#x27;;ctx.font=&#x27;bold 11px Segoe UI,Arial&#x27;;ctx.textAlign=&#x27;center&#x27;;ctx.fillText(lb,x+bw/2,H-PAD.bottom+14);});
+  ctx.font=&#x27;11px Segoe UI,Arial&#x27;;ctx.textAlign=&#x27;left&#x27;;let lx=PAD.left,ly=H-48;
+  ds.forEach(d=&gt;{const w=ctx.measureText(d.label).width+26;if(lx+w&gt;W-8){lx=PAD.left;ly+=15;}ctx.fillStyle=d.color;ctx.fillRect(lx,ly,10,10);ctx.fillStyle=&#x27;#212529&#x27;;ctx.fillText(d.label,lx+14,ly+9);lx+=w;});
+  hit(cv,tips,t=&gt;[`&lt;b&gt;${t.cat}&lt;/b&gt;`,`${t.label}: &lt;b&gt;${fBRL(t.val)}&lt;/b&gt; (${fP1(t.pct*100)})`,`Total do mês: ${fBRL(t.tot)}`]);
+}
+
+/* ===== KPIs e leitura rápida ===== */
+function lvlBadge(v){const n=nivel(v);return `&lt;div class=&quot;badge ${n===&#x27;c&#x27;?&#x27;bad&#x27;:n===&#x27;h&#x27;?&#x27;warn&#x27;:&#x27;ok&#x27;}&quot;&gt;${fPct(v)} vs previsto${n===&#x27;c&#x27;?&#x27; · acima de 80%&#x27;:n===&#x27;h&#x27;?&#x27; · acima de 50%&#x27;:&#x27;&#x27;}&lt;/div&gt;`;}
+function renderKPIs(F){
+  const {a1,a0,S1,S0}=F,it=itens(F);
+  const m1=a1.r!=null?a1.r/a1.n:null,m0=a0.r!=null?a0.r/a0.n:null;
+  const pend=it.filter(x=&gt;pendente(x.s)),agC=it.filter(x=&gt;x.s.c===&#x27;a&#x27;).length;
+  const vp=a1.r!=null?(a1.r-a1.p)/a1.p:null;
+  const K=[
+   {l:&#x27;Realizado &#x27;+S1.lab,v:a1.r==null?&#x27;—&#x27;:fBRL(a1.r),s:`${S0.lab}: ${a0.r==null?&#x27;—&#x27;:fBRL(a0.r)}`,b:a1.r!=null&amp;&amp;a0.r!=null?`&lt;div class=&quot;badge ${bCls(vr(a0.r,a1.r))}&quot;&gt;${fPct(vr(a0.r,a1.r))} vs ${S0.lab}&lt;/div&gt;`:&#x27;&#x27;,c:&#x27;&#x27;},
+   {l:&#x27;Previsto &#x27;+S1.lab,v:a1.p==null?&#x27;—&#x27;:fBRL(a1.p),s:`${F.cs.length} categoria(s) · ${a1.n} mês(es) com relatório`,b:vp==null?&#x27;&#x27;:lvlBadge(vp),c:&#x27;b&#x27;},
+   {l:&#x27;Média mensal realizada&#x27;,v:m1==null?&#x27;—&#x27;:fBRL(m1),s:`${S0.lab}: ${m0==null?&#x27;—&#x27;:fBRL(m0)}`,b:m1!=null&amp;&amp;m0!=null?`&lt;div class=&quot;badge ${bCls(vr(m0,m1))}&quot;&gt;${fPct(vr(m0,m1))} vs ${S0.lab}&lt;/div&gt;`:&#x27;&#x27;,c:&#x27;&#x27;},
+   {l:&#x27;Desvios de 50% a 80%&#x27;,v:fN(it.filter(x=&gt;x.n===&#x27;h&#x27;).length),s:&#x27;categoria × mês · justificativa do head&#x27;,b:&#x27;&#x27;,c:&#x27;c&#x27;},
+   {l:&#x27;Desvios acima de 80%&#x27;,v:fN(it.filter(x=&gt;x.n===&#x27;c&#x27;).length),s:&#x27;categoria × mês · head + controladoria&#x27;,b:&#x27;&#x27;,c:&#x27;c&#x27;},
+   {l:&#x27;Pendências abertas&#x27;,v:fN(pend.length),s:`${agC} aguardando a controladoria`,b:&#x27;&#x27;,c:&#x27;b&#x27;}];
+  $(&#x27;kpiGrid&#x27;).innerHTML=K.map(k=&gt;`&lt;div class=&quot;kpi ${k.c}&quot;&gt;&lt;div class=&quot;kpi-lbl&quot;&gt;${k.l}&lt;/div&gt;&lt;div class=&quot;kpi-val&quot;&gt;${k.v}&lt;/div&gt;&lt;div class=&quot;kpi-sub&quot;&gt;${k.s}&lt;/div&gt;${k.b}&lt;/div&gt;`).join(&#x27;&#x27;);
+  $(&#x27;fNote&#x27;).textContent=F.desc;
+}
+function renderInsights(F){
+  const {a1,a0,S1,S0,cs}=F,it=itens(F);
+  let s=`&lt;b&gt;Leitura rápida (${ctrl()?(CS().length===5?&#x27;todas as áreas&#x27;:&#x27;categoria selecionada&#x27;):&#x27;sua categoria&#x27;}):&lt;/b&gt; `;
+  if(a1.r==null){s+=&#x27;ainda não há relatório da contabilidade no período escolhido.&#x27;;$(&#x27;insights&#x27;).innerHTML=s;return;}
+  const vp=(a1.r-a1.p)/a1.p;
+  s+=`realizado de &lt;b&gt;${fBRL(a1.r)}&lt;/b&gt; em ${S1.lab} contra &lt;b&gt;${fBRL(a1.p)}&lt;/b&gt; previsto (${fPct(vp)})`;
+  if(a0.r!=null)s+=`, e ${fPct(vr(a0.r,a1.r))} contra ${S0.lab} (${fBRL(a0.r)})`;
+  s+=&#x27;. &#x27;;
+  const cv=cs.map(c=&gt;{const a=agg([c],S1);return {c,v:a.r==null?null:(a.r-a.p)/a.p,d:a.r==null?0:a.r-a.p};}).filter(x=&gt;x.v!=null).sort((x,y)=&gt;y.d-x.d);
+  if(cv.length&gt;1&amp;&amp;cv[0].d&gt;0)s+=`Maior excesso em valor: &lt;b&gt;${cv[0].c.curto}&lt;/b&gt; (${fPct(cv[0].v)}, ${fBRL(cv[0].d)} acima do previsto). `;
+  const h=it.filter(x=&gt;x.n===&#x27;h&#x27;).length,c=it.filter(x=&gt;x.n===&#x27;c&#x27;).length,p=it.filter(x=&gt;pendente(x.s)).length;
+  s+=`&lt;br&gt;&lt;b&gt;Alçadas:&lt;/b&gt; ${h} desvio(s) entre 50% e 80% (justificativa do head), ${c} acima de 80% (head + controladoria); &lt;b&gt;${p}&lt;/b&gt; pendente(s) de ação.`;
+  if(MODE===&#x27;tudo&#x27;)s+=&#x27;&lt;br&gt;&lt;b&gt;Atenção:&lt;/b&gt; 2025 completo contra 2026 até novembro: totais não comparáveis. Use &lt;b&gt;Ano&lt;/b&gt; para comparar a mesma janela.&#x27;;
+  $(&#x27;insights&#x27;).innerHTML=s;
+}
+
+/* ===== abas ===== */
+function mlabels(F){return F.S1.ms.map((m,i)=&gt;{const m0=F.S0.ms[i];return m0!=null&amp;&amp;(m0!==m||F.S0.y!==F.S1.y)&amp;&amp;MODE===&#x27;livre&#x27;?MES[m]+&#x27;/&#x27;+String(F.S1.y).slice(2)+&#x27;|&#x27;+MES[m0]+&#x27;/&#x27;+String(F.S0.y).slice(2):MES[m];});}
+function renderGeral(F){
+  const {S1,S0,cs}=F;
+  const pr=S1.ms.map(m=&gt;cs.reduce((s,c)=&gt;s+(rv(c,S1.y,m)!=null?pv(c,S1.y,m):0),0));
+  const r1=S1.ms.map(m=&gt;cs.reduce((s,c)=&gt;s+(rv(c,S1.y,m)||0),0));
+  const r0=S1.ms.map((m,i)=&gt;{const m0=S0.ms[i];return m0==null?0:cs.reduce((s,c)=&gt;s+(rv(c,S0.y,m0)||0),0);});
+  $(&#x27;tMesG&#x27;).textContent=`Previsto × realizado por mês — ${S1.lab} × ${S0.lab}`;
+  $(&#x27;dMesG&#x27;).textContent=&#x27;Barras por mês do período filtrado. Meses sem relatório da contabilidade aparecem sem valor. &#x27;+(MODE===&#x27;tudo&#x27;?&#x27;2025 só aparece nos meses em que 2026 existe (jan–nov).&#x27;:&#x27;&#x27;);
+  drawGrouped($(&#x27;cMesG&#x27;),mlabels(F),[{label:&#x27;Previsto &#x27;+S1.lab,color:C.g,data:pr},{label:&#x27;Realizado &#x27;+S1.lab,color:C.p,data:r1},{label:&#x27;Realizado &#x27;+S0.lab,color:C.s,data:r0}],
+    {extra:i=&gt;{const v=pr[i]?(r1[i]-pr[i])/pr[i]:null;return v==null||!r1[i]?&#x27;&#x27;:&#x27;Realizado vs previsto: &#x27;+fPct(v);}});
+  drawDonut($(&#x27;cMixG&#x27;),cs.map(c=&gt;c.curto),cs.map(c=&gt;agg([c],S1).r||0),PAL,&#x27;realizado&#x27;);
+  const vals=cs.map(c=&gt;{const a=agg([c],S1);return a.r==null?null:(a.r-a.p)/a.p;});
+  drawVar($(&#x27;cVarG&#x27;),cs.map(c=&gt;c.curto.replace(&#x27; &#x27;,&#x27;|&#x27;)),vals,i=&gt;{const a=agg([cs[i]],S1);return a.r==null?&#x27;&#x27;:`Realizado ${fBRL(a.r)} · previsto ${fBRL(a.p)}`;});
+}
+function renderMes(F){
+  const cs=F.cs,ms=rg(0,11);
+  const P=ms.map(m=&gt;cs.reduce((s,c)=&gt;s+prev26(c,m),0));
+  const R26=ms.map(m=&gt;cs.reduce((s,c)=&gt;s+(realDe(c,m)||0),0));
+  const R25=ms.map(m=&gt;cs.reduce((s,c)=&gt;s+rv(c,2025,m),0));
+  drawGrouped($(&#x27;cMesH&#x27;),MES,[{label:&#x27;Previsto 2026&#x27;,color:C.g,data:P},{label:&#x27;Realizado 2026&#x27;,color:C.p,data:R26},{label:&#x27;Realizado 2025&#x27;,color:C.s,data:R25}],{extra:i=&gt;i===11?&#x27;Dez/2026: ainda sem relatório da contabilidade&#x27;:(P[i]?&#x27;Realizado vs previsto: &#x27;+fPct((R26[i]-P[i])/P[i]):&#x27;&#x27;)});
+  const V=CAP.map(m=&gt;P[m]?(R26[m]-P[m])/P[m]:null);
+  drawVar($(&#x27;cMesVar&#x27;),CAP.map(m=&gt;MES[m]),V,i=&gt;`Realizado ${fBRL(R26[i])} · previsto ${fBRL(P[i])}`);
+  drawStacked($(&#x27;cMesMix&#x27;),CAP.map(m=&gt;MES[m]),cs.map((c,k)=&gt;({label:c.curto,color:PAL[k%PAL.length],data:CAP.map(m=&gt;realDe(c,m)||0)})));
+  const aR=CAP.reduce((s,m)=&gt;s+R26[m],0),aP=CAP.reduce((s,m)=&gt;s+P[m],0),aR5=CAP.reduce((s,m)=&gt;s+R25[m],0);
+  let mx=null;cs.forEach(c=&gt;CAP.forEach(m=&gt;{const v=varDe(c,m);if(v!=null&amp;&amp;(!mx||Math.abs(v)&gt;Math.abs(mx.v)))mx={c,m,v};}));
+  const mes=CAP.reduce((b,m)=&gt;Math.abs(V[m])&gt;Math.abs(V[b])?m:b,0);
+  const K=[
+   {l:&#x27;Realizado acumulado (jan–nov)&#x27;,v:fBRL(aR),s:&#x27;2025: &#x27;+fBRL(aR5),b:`&lt;div class=&quot;badge ${bCls(vr(aR5,aR))}&quot;&gt;${fPct(vr(aR5,aR))} vs 2025&lt;/div&gt;`,c:&#x27;&#x27;},
+   {l:&#x27;Previsto acumulado&#x27;,v:fBRL(aP),s:&#x27;fração mensal somada até novembro&#x27;,b:lvlBadge((aR-aP)/aP),c:&#x27;b&#x27;},
+   {l:&#x27;Previsto do ano&#x27;,v:fBRL(cs.reduce((s,c)=&gt;s+anualDe(c),0)),s:`${fP1(aP/cs.reduce((s,c)=&gt;s+anualDe(c),0)*100)} já realizado em jan–nov`,b:&#x27;&#x27;,c:&#x27;&#x27;},
+   {l:&#x27;Mês de maior desvio (total)&#x27;,v:MES[mes],s:`realizado vs previsto ${fPct(V[mes])}`,b:&#x27;&#x27;,c:&#x27;c&#x27;},
+   {l:&#x27;Maior desvio categoria × mês&#x27;,v:mx?fPct(mx.v):&#x27;—&#x27;,s:mx?`${mx.c.curto} em ${MES[mx.m]}/26`:&#x27;&#x27;,b:&#x27;&#x27;,c:&#x27;c&#x27;}];
+  $(&#x27;kpiMes&#x27;).innerHTML=K.map(k=&gt;`&lt;div class=&quot;kpi ${k.c}&quot;&gt;&lt;div class=&quot;kpi-lbl&quot;&gt;${k.l}&lt;/div&gt;&lt;div class=&quot;kpi-val&quot;&gt;${k.v}&lt;/div&gt;&lt;div class=&quot;kpi-sub&quot;&gt;${k.s}&lt;/div&gt;${k.b}&lt;/div&gt;`).join(&#x27;&#x27;);
+}
+function renderCat(F){
+  const {S1,S0,cs}=F;
+  $(&#x27;dCat&#x27;).textContent=`Período: ${S1.lab} (previsto e realizado) e ${S0.lab} (realizado). Valores acumulados nos meses da janela.`;
+  drawH($(&#x27;cCat&#x27;),cs.map(c=&gt;c.curto),[{label:&#x27;Previsto &#x27;+S1.lab,color:C.g,data:cs.map(c=&gt;agg([c],S1).p||0)},{label:&#x27;Realizado &#x27;+S1.lab,color:C.p,data:cs.map(c=&gt;agg([c],S1).r||0)},{label:&#x27;Realizado &#x27;+S0.lab,color:C.s,data:cs.map(c=&gt;agg([c],S0).r||0)}]);
+  drawDonut($(&#x27;cMixP&#x27;),cs.map(c=&gt;c.curto),cs.map(c=&gt;agg([c],S1).p||0),PAL,&#x27;previsto&#x27;);
+  drawDonut($(&#x27;cMixR&#x27;),cs.map(c=&gt;c.curto),cs.map(c=&gt;agg([c],S1).r||0),PAL,&#x27;realizado&#x27;);
+}
+function renderJust(F){
+  const it=itens(F),box=$(&#x27;alertas&#x27;);
+  const pend=it.filter(x=&gt;pendente(x.s)),done=it.length-pend.length;
+  $(&#x27;justNote&#x27;).innerHTML=`&lt;b&gt;${it.length}&lt;/b&gt; desvio(s) acima de 50% na janela e categorias selecionadas: &lt;b&gt;${pend.length}&lt;/b&gt; pendente(s) e &lt;b&gt;${done}&lt;/b&gt; concluído(s). ${ctrl()?&#x27;Você tem acesso total: pode registrar justificativas e aprovar.&#x27;:&#x27;Você vê só a sua categoria e registra a justificativa; a aprovação acima de 80% é da controladoria.&#x27;}`;
+  const show=it.filter(x=&gt;JF===&#x27;all&#x27;||(JF===&#x27;pend&#x27;?pendente(x.s):!pendente(x.s)));
+  $(&#x27;justCount&#x27;).textContent=show.length+&#x27; item(ns) exibido(s)&#x27;;
+  let h=&#x27;&#x27;;
+  show.forEach(x=&gt;{
+    const {c,m,v,n,s}=x,k=c.id+&#x27;-&#x27;+m,j=JUST[k]||{},cc=n===&#x27;c&#x27;,trav=!!j.aprovada;
+    h+=`&lt;div class=&quot;item ${cc?&#x27;c&#x27;:&#x27;&#x27;} ${pendente(s)?&#x27;&#x27;:&#x27;done&#x27;}&quot;&gt;&lt;b style=&quot;color:var(--primary)&quot;&gt;${c.nome}&lt;/b&gt; · ${MESL[m]}/2026: realizado ${fBRL(realDe(c,m))} contra previsto de ${fBRL(prev26(c,m))} (&lt;b&gt;${fPct(v)}&lt;/b&gt;). Exige ${cc?&#x27;justificativa do head &lt;b&gt;e aprovação da controladoria&lt;/b&gt;&#x27;:&#x27;&lt;b&gt;justificativa do head&lt;/b&gt;&#x27;}. &lt;span class=&quot;st ${s.c}&quot;&gt;${s.t}&lt;/span&gt;
+    &lt;textarea data-k=&quot;${k}&quot; placeholder=&quot;Justificativa do ${c.head}: causa da variação, se é pontual ou recorrente e ação prevista&quot; ${trav?&#x27;disabled&#x27;:&#x27;&#x27;}&gt;${j.texto||&#x27;&#x27;}&lt;/textarea&gt;
+    &lt;div class=&quot;ac&quot;&gt;&lt;button class=&quot;btn&quot; data-env=&quot;${k}&quot; ${trav?&#x27;disabled&#x27;:&#x27;&#x27;}&gt;${j.enviada?&#x27;Atualizar justificativa&#x27;:&#x27;Enviar justificativa&#x27;}&lt;/button&gt;`;
+    if(cc){h+=`&lt;button class=&quot;btn s&quot; data-apr=&quot;${k}&quot; ${ctrl()&amp;&amp;j.enviada&amp;&amp;!j.aprovada?&#x27;&#x27;:&#x27;disabled&#x27;}&gt;${j.aprovada?&#x27;Aprovado&#x27;:&#x27;Aprovar (controladoria)&#x27;}&lt;/button&gt;`;
+      if(!ctrl()&amp;&amp;j.enviada&amp;&amp;!j.aprovada)h+=&#x27;&lt;span class=&quot;hint&quot;&gt;Aguardando a controladoria. Só ela aprova; troque o perfil para simular.&lt;/span&gt;&#x27;;
+      if(ctrl()&amp;&amp;!j.enviada)h+=&#x27;&lt;span class=&quot;hint&quot;&gt;A aprovação só é liberada depois da justificativa do head.&lt;/span&gt;&#x27;;}
+    h+=&#x27;&lt;/div&gt;&lt;/div&gt;&#x27;;
+  });
+  box.innerHTML=h||&#x27;&lt;div class=&quot;insights&quot;&gt;Nada para mostrar neste filtro. Troque a janela de comparação (por exemplo, Mês: Novembro) ou a visão para &quot;Todas&quot;.&lt;/div&gt;&#x27;;
+  box.querySelectorAll(&#x27;textarea&#x27;).forEach(t=&gt;t.oninput=()=&gt;{const k=t.dataset.k;JUST[k]=Object.assign(JUST[k]||{},{texto:t.value});save();});
+  box.querySelectorAll(&#x27;[data-env]&#x27;).forEach(b=&gt;b.onclick=()=&gt;{const k=b.dataset.env,ta=box.querySelector(`textarea[data-k=&quot;${k}&quot;]`),t=ta.value.trim();if(!t){ta.focus();return;}JUST[k]=Object.assign(JUST[k]||{},{texto:t,enviada:true});save();atualizar();});
+  box.querySelectorAll(&#x27;[data-apr]&#x27;).forEach(b=&gt;b.onclick=()=&gt;{const k=b.dataset.apr;JUST[k]=Object.assign(JUST[k]||{},{aprovada:true});save();atualizar();});
+}
+function renderPrem(){
+  const cs=VC();
+  let h=&#x27;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Categoria do DRE&lt;/th&gt;&lt;th class=&quot;l&quot;&gt;Responsável&lt;/th&gt;&lt;th&gt;Investimento anual (R$)&lt;/th&gt;&lt;th&gt;Média mensal&lt;/th&gt;&#x27;+MES.map(m=&gt;`&lt;th&gt;${m}&lt;/th&gt;`).join(&#x27;&#x27;)+&#x27;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&#x27;;
+  cs.forEach(c=&gt;{h+=`&lt;tr&gt;&lt;td&gt;${c.nome}&lt;/td&gt;&lt;td class=&quot;l&quot;&gt;${c.head}&lt;/td&gt;&lt;td&gt;&lt;input class=&quot;n&quot; type=&quot;number&quot; min=&quot;0&quot; step=&quot;1000&quot; value=&quot;${anualDe(c)}&quot; data-a=&quot;${c.id}&quot; ${ctrl()?&#x27;&#x27;:&#x27;disabled&#x27;}&gt;&lt;/td&gt;&lt;td&gt;${fBRL(anualDe(c)/12)}&lt;/td&gt;${c.peso.map(p=&gt;`&lt;td&gt;${fP1(p)}&lt;/td&gt;`).join(&#x27;&#x27;)}&lt;/tr&gt;`;});
+  const t=$(&#x27;tPrem&#x27;);t.innerHTML=h+&#x27;&lt;/tbody&gt;&#x27;;
+  t.querySelectorAll(&#x27;input[data-a]&#x27;).forEach(i=&gt;i.onchange=()=&gt;{ANUAL[i.dataset.a]=Math.max(0,+i.value||0);save();atualizar();});
+  const m=+$(&#x27;sMes&#x27;).value;
+  let s=&#x27;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Categoria do DRE&lt;/th&gt;&lt;th&gt;Fração mensal prevista&lt;/th&gt;&lt;th&gt;Realizado (relatório)&lt;/th&gt;&lt;th&gt;Variação&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&#x27;;
+  cs.forEach(c=&gt;{const r=realDe(c,m),v=varDe(c,m);s+=`&lt;tr&gt;&lt;td&gt;${c.nome}&lt;/td&gt;&lt;td&gt;${fBRL(prev26(c,m))}&lt;/td&gt;&lt;td&gt;&lt;input class=&quot;n&quot; type=&quot;number&quot; min=&quot;0&quot; step=&quot;100&quot; value=&quot;${r==null?&#x27;&#x27;:r}&quot; placeholder=&quot;aguardando&quot; data-r=&quot;${c.id}&quot; ${ctrl()?&#x27;&#x27;:&#x27;disabled&#x27;}&gt;&lt;/td&gt;&lt;td class=&quot;${nivel(v)===&#x27;ok&#x27;||v==null?&#x27;&#x27;:nivel(v)}&quot;&gt;${v==null?&#x27;—&#x27;:fPct(v)}&lt;/td&gt;&lt;/tr&gt;`;});
+  const ts=$(&#x27;tSim&#x27;);ts.innerHTML=s+&#x27;&lt;/tbody&gt;&#x27;;
+  ts.querySelectorAll(&#x27;input[data-r]&#x27;).forEach(i=&gt;i.onchange=()=&gt;{const k=i.dataset.r+&#x27;-&#x27;+m;if(i.value===&#x27;&#x27;)delete REAL[k];else REAL[k]=Math.max(0,+i.value);save();atualizar();});
+}
+function renderTabela(F){
+  const {S1,S0,cs}=F;
+  let h=`&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Categoria&lt;/th&gt;&lt;th class=&quot;l&quot;&gt;Responsável&lt;/th&gt;&lt;th&gt;Previsto anual&lt;/th&gt;&lt;th&gt;Previsto ${S1.lab}&lt;/th&gt;&lt;th&gt;Realizado ${S1.lab}&lt;/th&gt;&lt;th&gt;Var. vs previsto&lt;/th&gt;&lt;th&gt;Realizado ${S0.lab}&lt;/th&gt;&lt;th&gt;Var. vs ${S0.lab}&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;`;
+  const row=(nome,hd,an,a1,a0,tot)=&gt;{const vp=a1.r==null?null:(a1.r-a1.p)/a1.p,v0=a1.r!=null&amp;&amp;a0.r!=null?vr(a0.r,a1.r):null;
+    return `&lt;tr class=&quot;${tot?&#x27;tot&#x27;:&#x27;&#x27;}&quot;&gt;&lt;td&gt;${nome}&lt;/td&gt;&lt;td class=&quot;l&quot;&gt;${hd}&lt;/td&gt;&lt;td&gt;${fBRL(an)}&lt;/td&gt;&lt;td&gt;${a1.p==null?&#x27;—&#x27;:fBRL(a1.p)}&lt;/td&gt;&lt;td&gt;${a1.r==null?&#x27;—&#x27;:fBRL(a1.r)}&lt;/td&gt;&lt;td class=&quot;${vp==null?&#x27;&#x27;:nivel(vp)===&#x27;ok&#x27;?&#x27;&#x27;:nivel(vp)}&quot;&gt;${vp==null?&#x27;—&#x27;:fPct(vp)}&lt;/td&gt;&lt;td&gt;${a0.r==null?&#x27;—&#x27;:fBRL(a0.r)}&lt;/td&gt;&lt;td&gt;${v0==null?&#x27;—&#x27;:`&lt;span class=&quot;${v0&gt;0.005?&#x27;up&#x27;:v0&lt;-0.005?&#x27;down&#x27;:&#x27;&#x27;}&quot;&gt;${fPct(v0)}&lt;/span&gt;`}&lt;/td&gt;&lt;/tr&gt;`;};
+  cs.forEach(c=&gt;h+=row(c.nome,c.head,anualDe(c),agg([c],S1),agg([c],S0),false));
+  if(cs.length&gt;1)h+=row(&#x27;Total&#x27;,&#x27;&#x27;,cs.reduce((s,c)=&gt;s+anualDe(c),0),F.a1,F.a0,true);
+  $(&#x27;tCat&#x27;).innerHTML=h+&#x27;&lt;/tbody&gt;&#x27;;
+  h=&#x27;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Mês&lt;/th&gt;&lt;th&gt;Previsto 2026&lt;/th&gt;&lt;th&gt;Realizado 2026&lt;/th&gt;&lt;th&gt;Var. vs previsto&lt;/th&gt;&lt;th&gt;Realizado 2025&lt;/th&gt;&lt;th&gt;Var. vs 2025&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&#x27;;
+  rg(0,11).forEach(m=&gt;{const p=cs.reduce((s,c)=&gt;s+prev26(c,m),0),r=m&lt;=10||cs.some(c=&gt;realDe(c,m)!=null)?cs.reduce((s,c)=&gt;s+(realDe(c,m)||0),0):null,r5=cs.reduce((s,c)=&gt;s+rv(c,2025,m),0),vp=r==null?null:(r-p)/p;
+    h+=`&lt;tr&gt;&lt;td&gt;${MESL[m]}&lt;/td&gt;&lt;td&gt;${fBRL(p)}&lt;/td&gt;&lt;td&gt;${r==null?&#x27;—&#x27;:fBRL(r)}&lt;/td&gt;&lt;td&gt;${vp==null?&#x27;—&#x27;:fPct(vp)}&lt;/td&gt;&lt;td&gt;${fBRL(r5)}&lt;/td&gt;&lt;td&gt;${r==null?&#x27;—&#x27;:`&lt;span class=&quot;${bCls(vr(r5,r))}&quot;&gt;${fPct(vr(r5,r))}&lt;/span&gt;`}&lt;/td&gt;&lt;/tr&gt;`;});
+  $(&#x27;tMes&#x27;).innerHTML=h+&#x27;&lt;/tbody&gt;&#x27;;
+  h=&#x27;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Categoria&lt;/th&gt;&#x27;+MES.map(m=&gt;`&lt;th&gt;${m}&lt;/th&gt;`).join(&#x27;&#x27;)+&#x27;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&#x27;;
+  cs.forEach(c=&gt;{h+=`&lt;tr&gt;&lt;td&gt;${c.nome}&lt;/td&gt;`+rg(0,11).map(m=&gt;{const v=varDe(c,m),n=nivel(v);return `&lt;td class=&quot;${n===&#x27;h&#x27;||n===&#x27;c&#x27;?n:&#x27;&#x27;}&quot;&gt;${v==null?&#x27;—&#x27;:fPct(v)}&lt;/td&gt;`;}).join(&#x27;&#x27;)+&#x27;&lt;/tr&gt;&#x27;;});
+  $(&#x27;tMat&#x27;).innerHTML=h+&#x27;&lt;/tbody&gt;&#x27;;
+}
+
+/* ===== orquestração ===== */
+function renderActive(){
+  const F=flt();renderKPIs(F);renderInsights(F);
+  ({geral:renderGeral,mes:renderMes,cat:renderCat,just:renderJust,prem:()=&gt;renderPrem(),tabela:renderTabela})[tab](F);
+}
+function atualizar(){renderActive();}
+function refreshCats(){
+  const sel=$(&#x27;fCat&#x27;),old=sel.value;
+  sel.innerHTML=ctrl()?&#x27;&lt;option value=&quot;all&quot;&gt;Todas as categorias&lt;/option&gt;&#x27;+CATS.map(c=&gt;`&lt;option value=&quot;${c.id}&quot;&gt;${c.curto}&lt;/option&gt;`).join(&#x27;&#x27;):`&lt;option value=&quot;all&quot;&gt;${CATS.find(c=&gt;c.id===perfil).nome}&lt;/option&gt;`;
+  sel.value=[...sel.options].some(o=&gt;o.value===old)?old:&#x27;all&#x27;;
+}
+function setMode(m){
+  MODE=m;
+  document.querySelectorAll(&#x27;#modeBtns button&#x27;).forEach(b=&gt;b.classList.toggle(&#x27;on&#x27;,b.dataset.m===m));
+  [&#x27;mes&#x27;,&#x27;meses&#x27;,&#x27;tri&#x27;,&#x27;sem&#x27;,&#x27;livre&#x27;].forEach(k=&gt;$(&#x27;sub-&#x27;+k).classList.toggle(&#x27;on&#x27;,k===m));
+}
+function limpar(){
+  $(&#x27;fMes&#x27;).value=10;$(&#x27;fDe&#x27;).value=0;$(&#x27;fAte&#x27;).value=10;$(&#x27;fTri&#x27;).value=4;$(&#x27;fSem&#x27;).value=2;
+  $(&#x27;lAy&#x27;).value=2026;$(&#x27;lAi&#x27;).value=10;$(&#x27;lAf&#x27;).value=10;$(&#x27;lBy&#x27;).value=2026;$(&#x27;lBi&#x27;).value=9;$(&#x27;lBf&#x27;).value=9;
+  if(!EMB){perfil=&#x27;ctrl&#x27;;$(&#x27;fPerfil&#x27;).value=&#x27;ctrl&#x27;;}refreshCats();$(&#x27;fCat&#x27;).value=&#x27;all&#x27;;$(&#x27;sMes&#x27;).value=10;JF=&#x27;pend&#x27;;
+  document.querySelectorAll(&#x27;#segJ button&#x27;).forEach(b=&gt;b.classList.toggle(&#x27;on&#x27;,b.dataset.j===&#x27;pend&#x27;));
+  setMode(&#x27;mes&#x27;);atualizar();
+}
+function init(){
+  load();
+  const m11=MESL.slice(0,11).map((m,i)=&gt;`&lt;option value=&quot;${i}&quot;&gt;${m}&lt;/option&gt;`).join(&#x27;&#x27;);
+  [&#x27;fMes&#x27;,&#x27;fDe&#x27;,&#x27;fAte&#x27;].forEach(id=&gt;$(id).innerHTML=m11);
+  const y=[2026,2025].map(v=&gt;`&lt;option value=&quot;${v}&quot;&gt;${v}&lt;/option&gt;`).join(&#x27;&#x27;),m12=MESL.map((m,i)=&gt;`&lt;option value=&quot;${i}&quot;&gt;${MES[i]}&lt;/option&gt;`).join(&#x27;&#x27;);
+  [&#x27;A&#x27;,&#x27;B&#x27;].forEach(x=&gt;{$(&#x27;l&#x27;+x+&#x27;y&#x27;).innerHTML=y;$(&#x27;l&#x27;+x+&#x27;i&#x27;).innerHTML=m12;$(&#x27;l&#x27;+x+&#x27;f&#x27;).innerHTML=m12;});
+  $(&#x27;sMes&#x27;).innerHTML=MESL.map((m,i)=&gt;`&lt;option value=&quot;${i}&quot;&gt;${m}/2026&lt;/option&gt;`).join(&#x27;&#x27;);
+  $(&#x27;fPerfil&#x27;).innerHTML=&#x27;&lt;option value=&quot;ctrl&quot;&gt;Controladoria (acesso total)&lt;/option&gt;&#x27;+CATS.map(c=&gt;`&lt;option value=&quot;${c.id}&quot;&gt;${c.head} · só ${c.curto}&lt;/option&gt;`).join(&#x27;&#x27;);
+  document.querySelectorAll(&#x27;#modeBtns button&#x27;).forEach(b=&gt;b.onclick=()=&gt;{setMode(b.dataset.m);atualizar();});
+  [&#x27;fMes&#x27;,&#x27;fDe&#x27;,&#x27;fAte&#x27;,&#x27;fTri&#x27;,&#x27;fSem&#x27;,&#x27;lAy&#x27;,&#x27;lAi&#x27;,&#x27;lAf&#x27;,&#x27;lBy&#x27;,&#x27;lBi&#x27;,&#x27;lBf&#x27;,&#x27;fCat&#x27;,&#x27;sMes&#x27;].forEach(id=&gt;$(id).onchange=atualizar);
+  $(&#x27;fPerfil&#x27;).onchange=e=&gt;{perfil=e.target.value;refreshCats();atualizar();};
+  document.querySelectorAll(&#x27;#tabs .tab&#x27;).forEach(b=&gt;b.onclick=()=&gt;{tab=b.dataset.t;document.querySelectorAll(&#x27;#tabs .tab&#x27;).forEach(x=&gt;x.classList.toggle(&#x27;on&#x27;,x===b));document.querySelectorAll(&#x27;.pane&#x27;).forEach(p=&gt;p.classList.toggle(&#x27;on&#x27;,p.id===&#x27;p-&#x27;+tab));atualizar();});
+  document.querySelectorAll(&#x27;#segJ button&#x27;).forEach(b=&gt;b.onclick=()=&gt;{JF=b.dataset.j;document.querySelectorAll(&#x27;#segJ button&#x27;).forEach(x=&gt;x.classList.toggle(&#x27;on&#x27;,x===b));atualizar();});
+  $(&#x27;btnLimpar&#x27;).onclick=limpar;
+  if(EMB){document.querySelector(&#x27;header&#x27;).style.display=&#x27;none&#x27;;document.querySelector(&#x27;footer&#x27;).style.display=&#x27;none&#x27;;$(&#x27;fPerfil&#x27;).parentElement.style.display=&#x27;none&#x27;;document.body.style.background=&#x27;transparent&#x27;;}
+
+  window.addEventListener(&#x27;message&#x27;,e=&gt;{const d=e.data||{};if(d.type===&#x27;perfil&#x27;&amp;&amp;$(&#x27;fPerfil&#x27;).querySelector(&#x27;option[value=&quot;&#x27;+d.v+&#x27;&quot;]&#x27;)){perfil=d.v;$(&#x27;fPerfil&#x27;).value=d.v;refreshCats();$(&#x27;fCat&#x27;).value=&#x27;all&#x27;;atualizar();}});
+  if(EMB){try{const post=()=&gt;parent.postMessage({type:&#x27;h&#x27;,h:Math.ceil(document.body.getBoundingClientRect().height)},&#x27;*&#x27;);new ResizeObserver(post).observe(document.body);setInterval(post,700);post();}catch(e){}}
+  refreshCats();limpar();
+  new ResizeObserver(()=&gt;{clearTimeout(rsT);rsT=setTimeout(renderActive,120);}).observe(document.querySelector(&#x27;.main&#x27;));
+}
+init();
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+"></iframe>
+  </div>
+  </div>
+  <aside class="rail">
+    <div class="card">
+      <h3>Regra de alçada</h3>
+      <p>Compare o realizado do mês com o previsto da categoria:</p>
+      <p><span class="pill p1">Até 50%</span> dentro da faixa, sem ação.</p>
+      <p><span class="pill p2">Acima de 50%</span> justificativa do head da área.</p>
+      <p><span class="pill p3">Acima de 80%</span> justificativa do head e aprovação da controladoria.</p>
+    </div>
+    <div class="card">
+      <h3>Como funciona o fluxo</h3>
+      <div class="step"><i>1</i><span>A contabilidade envia o relatório mensal e a controladoria lança o realizado.</span></div>
+      <div class="step"><i>2</i><span>O painel marca as variações acima de 50% por categoria e mês.</span></div>
+      <div class="step"><i>3</i><span>O head escreve a justificativa; acima de 80%, a controladoria aprova.</span></div>
+    </div>
+    <div class="card links">
+      <h3>Atalhos</h3>
+      <a data-t="Fora do escopo do protótipo">Relatório mensal da contabilidade</a>
+      <a data-t="Fora do escopo do protótipo">Modelo de justificativa</a>
+      <a data-t="Fora do escopo do protótipo">Calendário de fechamento</a>
+      <a data-t="Fora do escopo do protótipo">Fale com a controladoria</a>
+    </div>
+  </aside>
+  </div>
+</div>
+<div class="rod">Rimar Contabilidade · CRC/RS 3431/O-9 · rimarcontabilidade.com.br<small>Protótipo KLIT Integradora de TI · dados ilustrativos · logotipo de baixa resolução, a substituir pelos arquivos oficiais</small></div>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+  var f=document.getElementById('dash'),sel=document.getElementById('perfil'),wp=document.getElementById('wp'),tt=document.getElementById('toast'),tm;
+  var ini={ctrl:'CT',cf:'HC',dp:'HD',so:'HS',ir:'HI',co:'HO'};
+  function toast(t){tt.textContent=t;tt.classList.add('on');clearTimeout(tm);tm=setTimeout(function(){tt.classList.remove('on');},2000);}
+  function send(){try{f.contentWindow.postMessage({type:'perfil',v:sel.value},'*');}catch(e){}}
+  sel.onchange=function(){
+    document.getElementById('av').textContent=ini[sel.value];
+    document.getElementById('perfTag').textContent=sel.value==='ctrl'?'Controladoria · acesso total':sel.options[sel.selectedIndex].text.split(' · ')[0]+' · só a própria categoria';
+    send();
+  };
+  f.addEventListener('load',function(){setTimeout(send,150);});
+  window.addEventListener('message',function(e){var d=e.data||{};if(d.type==='h'&&d.h>300&&!wp.classList.contains('full')){f.style.height=(d.h+4)+'px';}});
+  document.getElementById('btnFull').onclick=function(){
+    var on=wp.classList.toggle('full');this.textContent=on?'Sair da tela cheia':'Tela cheia';
+    f.style.height=on?'auto':f.style.height;
+    if(on){f.style.height=Math.max(window.innerHeight-60,600)+'px';}
+  };
+  document.querySelectorAll('nav a[data-p],.links a').forEach(function(a){a.onclick=function(){toast('Fora do escopo do protótipo: só a página Controladoria foi desenhada.');};});
+})();
+</script>
+</body>
+</html>
